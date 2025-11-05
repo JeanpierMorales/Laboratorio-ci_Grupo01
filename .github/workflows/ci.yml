@@ -1,23 +1,33 @@
-name: CI Taller 3 - Grupo 1
+name: CI/CD Simple
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
-  build-and-test:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout del código
+      - name: Clonar repositorio
         uses: actions/checkout@v3
 
-      - name: Setup Node.js
+      - name: Instalar Node.js
         uses: actions/setup-node@v3
         with:
-          node-version: 20
+          node-version: "20"
 
       - name: Instalar dependencias
-        run: npm install
+        run: npm ci || npm install
+
+      - name: Dar permisos a Jest
+        run: chmod +x ./node_modules/.bin/jest
 
       - name: Ejecutar pruebas
-        run: npm test
+        run: npx jest --runInBand
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Simular despliegue
+        run: echo "🚀 Desplegando aplicación..."
